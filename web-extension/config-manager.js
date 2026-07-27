@@ -15,7 +15,17 @@ class ConfigManager {
         enableNotifications: true,                       // 启用通知
         exportFormat: 'csv',                             // 导出格式
         includeRawData: false,                           // 是否包含原始数据
-        filterBlocked: false                             // 是否过滤被屏蔽/删除的视频
+        filterBlocked: false,                            // 是否过滤被屏蔽/删除的视频
+        csvFields: [                                     // CSV 导出字段配置
+            { id: 'date', label: '发布日期', enabled: true },
+            { id: 'url', label: '视频链接', enabled: true },
+            { id: 'title', label: '标题', enabled: false },
+            { id: 'views', label: '播放量', enabled: true },
+            { id: 'likes', label: '点赞', enabled: true },
+            { id: 'comments', label: '评论', enabled: true },
+            { id: 'favorites', label: '收藏', enabled: true },
+            { id: 'shares', label: '分享/转发', enabled: true }
+        ]
     };
 
     // 配置键名

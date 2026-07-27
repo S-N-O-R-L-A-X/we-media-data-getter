@@ -110,6 +110,9 @@ class BaseExtractor {
                 }
                 this.config.maxPages = globalConfig.maxPages || this.config.maxPages;
                 this.config.filterBlocked = globalConfig.filterBlocked || false;
+                if (globalConfig.csvFields && Array.isArray(globalConfig.csvFields)) {
+                    this.config.csvFields = globalConfig.csvFields;
+                }
                 if ('cutoffDate' in overrides && overrides.cutoffDate !== undefined) {
                     this.config.cutoffDate = overrides.cutoffDate
                         ? (overrides.cutoffDate instanceof Date ? overrides.cutoffDate : new Date(overrides.cutoffDate))
@@ -136,6 +139,56 @@ class BaseExtractor {
         this.allData = [];
         console.log(`[${this.getPlatformName()}] 🗑️ 数据已清空`);
         return { success: true };
+    }
+
+    /**
+     * 返回字段映射表：逻辑字段 ID -> 数据对象属性名
+     * 子类应覆盖此方法返回各自的映射
+     * @returns {Object.<string, string|null>}
+     */
+    getFieldMap() {
+        return {};
+    }
+
+    /**
+     * 根据配置生成 CSV 字符串
+     * @param {Array} data - 要导出的数据数组
+     * @returns {string} CSV 内容（含 BOM）
+     */
+    generateCSV(data) {
+        const fieldMap = typeof this.getFieldMap === 'function' ? this.getFieldMap() : {};
+        let configCsvFields = null;
+        if (typeof ConfigManager !== 'undefined' && ConfigManager.getSync) {
+            const cfg = ConfigManager.getSync();
+            configCsvFields = cfg.csvFields;
+        } else if (typeof window !== 'undefined' && window.ConfigManager && window.ConfigManager.getSync) {
+            const cfg = window.ConfigManager.getSync();
+            configCsvFields = cfg.csvFields;
+        }
+        if (!configCsvFields && ConfigManager && ConfigManager.DEFAULT_CONFIG) {
+            configCsvFields = ConfigManager.DEFAULT_CONFIG.csvFields;
+        }
+        if (!configCsvFields || !Array.isArray(configCsvFields)) {
+            configCsvFields = [];
+        }
+        const enabledFields = configCsvFields.filter(f => f.enabled);
+        if (enabledFields.length === 0) {
+            return '\uFEFF';
+        }
+        let csv = '\uFEFF';
+        csv += enabledFields.map(f => `"${f.label}"`).join(',') + '\n';
+        for (const item of data) {
+            const row = enabledFields.map(f => {
+                const prop = fieldMap[f.id];
+                if (!prop) return '""';
+                let val = item[prop];
+                if (val === undefined || val === null) val = '';
+                val = String(val).replace(/"/g, '""');
+                return `"${val}"`;
+            });
+            csv += row.join(',') + '\n';
+        }
+        return csv;
     }
 
     getAllData() {

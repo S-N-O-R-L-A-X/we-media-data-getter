@@ -173,13 +173,17 @@ class ShipinhaoExtractor extends BaseExtractor {
         }
     }
 
-    generateCSV(data) {
-        let csv = '\uFEFF"发布日期","视频链接","标题","播放量","点赞","评论","收藏","转发"\n';
-        for (const item of data) {
-            const escapedTitle = (item.title || '').replace(/"/g, '""');
-            csv += `"${item.date}","${item.url}","${escapedTitle}",${item.readCount},${item.likeCount},${item.commentCount},${item.favCount},${item.forwardCount}\n`;
-        }
-        return csv;
+    getFieldMap() {
+        return {
+            date: 'date',
+            url: 'url',
+            title: 'title',
+            views: 'readCount',
+            likes: 'likeCount',
+            comments: 'commentCount',
+            favorites: 'favCount',
+            shares: 'forwardCount'
+        };
     }
 
     async exportToCSV() {

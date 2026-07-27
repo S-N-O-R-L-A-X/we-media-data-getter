@@ -279,12 +279,17 @@ class DouyinExtractor extends BaseExtractor {
         }
     }
 
-    generateCSV(data) {
-        let csv = '\uFEFF"发布日期","视频链接","播放量","点赞","评论","收藏","分享"\n';
-        for (const item of data) {
-            csv += `"${item.publishTime}","${item.url}",${item.playCount},${item.likeCount},${item.commentCount},${item.collectCount},${item.shareCount}\n`;
-        }
-        return csv;
+    getFieldMap() {
+        return {
+            date: 'publishTime',
+            url: 'url',
+            title: 'title',
+            views: 'playCount',
+            likes: 'likeCount',
+            comments: 'commentCount',
+            favorites: 'collectCount',
+            shares: 'shareCount'
+        };
     }
 
     async exportToCSV() {

@@ -81,6 +81,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let saveSettingsBtn = null;
     let resetSettingsBtn = null;
     let closeSettingsBtn = null;
+    let csvFieldsContainer = null;
 
     // 显示消息
     function showMessage(message, type = 'info') {
@@ -243,6 +244,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (enableNotificationsCheckbox) enableNotificationsCheckbox.checked = config.enableNotifications;
         if (filterBlockedCheckbox) filterBlockedCheckbox.checked = config.filterBlocked || false;
         if (exportFormatSelect) exportFormatSelect.value = config.exportFormat;
+        
+        // 渲染 CSV 字段列表（深拷贝以免修改默认值）
+        const csvFields = (config.csvFields || []).map(f => ({ ...f }));
+        renderCsvFields(csvFields);
     }
     
     // 关闭设置模态框
@@ -252,6 +257,50 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     
+    // 渲染 CSV 字段列表
+    function renderCsvFields(fields) {
+        if (!csvFieldsContainer) return;
+        csvFieldsContainer.innerHTML = '';
+        fields.forEach((field, index) => {
+            const item = document.createElement('div');
+            item.className = 'csv-field-item';
+            item.dataset.index = index;
+            item.dataset.fieldId = field.id;
+            item.innerHTML = `
+                <span class="csv-field-drag">⠿</span>
+                <label class="csv-field-label">
+                    <input type="checkbox" class="csv-field-checkbox" ${field.enabled ? 'checked' : ''}>
+                    <span>${field.label}</span>
+                </label>
+                <div class="csv-field-actions">
+                    <button class="csv-field-btn csv-field-up" ${index === 0 ? 'disabled' : ''} title="上移">▲</button>
+                    <button class="csv-field-btn csv-field-down" ${index === fields.length - 1 ? 'disabled' : ''} title="下移">▼</button>
+                </div>
+            `;
+            const checkbox = item.querySelector('.csv-field-checkbox');
+            checkbox.addEventListener('change', () => {
+                field.enabled = checkbox.checked;
+            });
+            const upBtn = item.querySelector('.csv-field-up');
+            const downBtn = item.querySelector('.csv-field-down');
+            upBtn.addEventListener('click', () => {
+                const i = parseInt(item.dataset.index, 10);
+                if (i > 0) {
+                    [fields[i - 1], fields[i]] = [fields[i], fields[i - 1]];
+                    renderCsvFields(fields);
+                }
+            });
+            downBtn.addEventListener('click', () => {
+                const i = parseInt(item.dataset.index, 10);
+                if (i < fields.length - 1) {
+                    [fields[i], fields[i + 1]] = [fields[i + 1], fields[i]];
+                    renderCsvFields(fields);
+                }
+            });
+            csvFieldsContainer.appendChild(item);
+        });
+    }
+
     // 保存设置
     async function saveSettings() {
         try {
@@ -262,6 +311,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 cutoffDateObj.setHours(23, 59, 59, 999);
                 cutoffDate = cutoffDateObj.toISOString();
             }
+            // 从界面获取 CSV 字段配置
+            const csvFields = [];
+            const items = csvFieldsContainer?.querySelectorAll('.csv-field-item');
+            if (items) {
+                items.forEach((item) => {
+                    const labelEl = item.querySelector('.csv-field-label span');
+                    const checkbox = item.querySelector('.csv-field-checkbox');
+                    const id = item.dataset.fieldId;
+                    csvFields.push({
+                        id: id || '',
+                        label: labelEl?.textContent || '',
+                        enabled: checkbox?.checked || false
+                    });
+                });
+            }
             const config = {
                 cutoffDate,
                 maxPages: parseInt(maxPagesInput?.value, 10),
@@ -269,7 +333,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 waitForPageLoadTimeout: parseInt(waitForPageLoadTimeoutInput?.value, 10),
                 enableNotifications: enableNotificationsCheckbox?.checked ?? true,
                 filterBlocked: filterBlockedCheckbox?.checked ?? false,
-                exportFormat: exportFormatSelect?.value || 'csv'
+                exportFormat: exportFormatSelect?.value || 'csv',
+                csvFields: csvFields.length > 0 ? csvFields : undefined
             };
             
             // 验证配置
@@ -319,6 +384,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         enableNotificationsCheckbox = document.getElementById('enableNotifications');
         filterBlockedCheckbox = document.getElementById('filterBlocked');
         exportFormatSelect = document.getElementById('exportFormat');
+        csvFieldsContainer = document.getElementById('csvFieldsContainer');
         saveSettingsBtn = document.getElementById('saveSettingsBtn');
         resetSettingsBtn = document.getElementById('resetSettingsBtn');
         closeSettingsBtn = document.getElementById('closeSettingsBtn');

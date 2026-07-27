@@ -42,7 +42,7 @@
             <button id="exportCsvBtn" class="btn btn-info">
                 📁 导出数据 CSV
             </button>
-            <p class="hint">CSV 格式包含：发布日期、视频链接、播放量、点赞、评论、收藏、转发</p>
+            <p class="hint">CSV 格式可在设置中配置字段及顺序</p>
         </section>
 
         <!-- 清空数据 -->
@@ -104,6 +104,12 @@
                             <option value="csv">CSV (推荐)</option>
                             <option value="json">JSON</option>
                         </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>CSV 导出字段配置</label>
+                        <small class="form-hint">勾选需要导出的字段，拖动或使用按钮调整顺序</small>
+                        <div id="csvFieldsContainer" class="csv-fields-container"></div>
                     </div>
                 </div>
                 <div class="modal-footer">

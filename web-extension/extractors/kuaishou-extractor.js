@@ -228,12 +228,17 @@ class KuaishouExtractor extends BaseExtractor {
         }
     }
 
-    generateCSV(data) {
-        let csv = '\uFEFF"发布日期","视频链接","播放量","点赞","评论","收藏","分享"\n';
-        for (const item of data) {
-            csv += `"${item.date}","${item.url}",${item.playCount},${item.agreeCount},${item.commentCount},${item.collectCount},${item.shareCount}\n`;
-        }
-        return csv;
+    getFieldMap() {
+        return {
+            date: 'date',
+            url: 'url',
+            title: 'title',
+            views: 'playCount',
+            likes: 'agreeCount',
+            comments: 'commentCount',
+            favorites: 'collectCount',
+            shares: 'shareCount'
+        };
     }
 
     async exportToCSV() {
