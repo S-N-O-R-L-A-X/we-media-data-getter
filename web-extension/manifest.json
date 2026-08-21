@@ -14,7 +14,8 @@
     "https://creator.douyin.com/*",
     "https://creator.xiaohongshu.com/*",
     "https://channels.weixin.qq.com/*",
-    "https://cp.kuaishou.com/*"
+    "https://cp.kuaishou.com/*",
+    "https://member.bilibili.com/*"
   ],
   "content_scripts": [
     {
@@ -34,7 +35,8 @@
         "https://creator.xiaohongshu.com/*",
         "https://channels.weixin.qq.com/micro/content/post/list*",
         "https://channels.weixin.qq.com/platform/post/list*",
-        "https://cp.kuaishou.com/article/manage/video*"
+        "https://cp.kuaishou.com/article/manage/video*",
+        "https://member.bilibili.com/*"
       ],
       "js": [
         "extractors/base-extractor.js",
@@ -43,6 +45,7 @@
         "extractors/kuaishou-extractor.js",
         "extractors/xiaohongshu-extractor.js",
         "extractors/shipinhao-extractor.js",
+        "extractors/bilibili-extractor.js",
         "extractors/extractor-factory.js",
         "content-script.js"
       ],
