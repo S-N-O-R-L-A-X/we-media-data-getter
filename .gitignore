@@ -2,3 +2,5 @@ cookie.txt
 *.log
 playwright/.playwright-cli/*.yml
 *.csv
+node_modules/
+.env

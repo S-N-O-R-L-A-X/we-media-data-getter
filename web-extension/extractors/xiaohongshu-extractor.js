@@ -102,7 +102,7 @@ class XiaohongshuExtractor extends BaseExtractor {
                 const publishTime = timeEl ? timeEl.textContent.trim() : '';
                 const createTimestamp = this.parsePublishTimeToTimestamp(publishTime);
 
-                const statEls = el.querySelectorAll('.note-card__stat, [class*="stat"]');
+                const statEls = el.querySelectorAll('.note-card__stat');
                 const stats = [];
                 statEls.forEach(s => {
                     const span = s.querySelector('span');
