@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "We-Media Data Extractor",
   "version": "1.0.0",
-  "description": "自媒体视频数据提取器 - 支持百度贴吧、抖音、快手、小红书和视频号创作者服务平台",
+  "description": "自媒体视频数据提取器 - 支持百度贴吧、抖音、快手、小红书、视频号、哔哩哔哩和百家号",
   "permissions": [
     "activeTab",
     "storage",
@@ -15,7 +15,8 @@
     "https://creator.xiaohongshu.com/*",
     "https://channels.weixin.qq.com/*",
     "https://cp.kuaishou.com/*",
-    "https://member.bilibili.com/*"
+    "https://member.bilibili.com/*",
+    "https://baijiahao.baidu.com/*"
   ],
   "content_scripts": [
     {
@@ -36,7 +37,8 @@
         "https://channels.weixin.qq.com/micro/content/post/list*",
         "https://channels.weixin.qq.com/platform/post/list*",
         "https://cp.kuaishou.com/article/manage/video*",
-        "https://member.bilibili.com/*"
+        "https://member.bilibili.com/*",
+        "https://baijiahao.baidu.com/builder/rc/content*"
       ],
       "js": [
         "extractors/base-extractor.js",
@@ -46,6 +48,7 @@
         "extractors/xiaohongshu-extractor.js",
         "extractors/shipinhao-extractor.js",
         "extractors/bilibili-extractor.js",
+        "extractors/baijiahao-extractor.js",
         "extractors/extractor-factory.js",
         "content-script.js"
       ],

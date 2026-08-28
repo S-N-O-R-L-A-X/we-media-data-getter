@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const messageBox = document.getElementById('messageBox');
     
     // 当前平台类型
-    let currentPlatform = 'tieba'; // 'tieba', 'douyin', 'xiaohongshu', 'shipinhao', 'kuaishou' 或 'bilibili'
+    let currentPlatform = 'tieba'; // 'tieba', 'douyin', 'xiaohongshu', 'shipinhao', 'kuaishou', 'bilibili' 或 'baijiahao'
     
     // 设置模态框元素
     let settingsModal = null;
@@ -127,6 +127,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     function isBilibiliPage() {
         return window.location.href.startsWith('https://member.bilibili.com/');
     }
+
+    // 检查是否是百家号页面
+    function isBaijiahaoPage() {
+        return window.location.href.startsWith('https://baijiahao.baidu.com/builder/rc/content');
+    }
     
     // 获取当前活动标签页
     async function getActiveTab() {
@@ -147,6 +152,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     'extractors/xiaohongshu-extractor.js',
                     'extractors/shipinhao-extractor.js',
                     'extractors/bilibili-extractor.js',
+                    'extractors/baijiahao-extractor.js',
                     'extractors/extractor-factory.js',
                     'content-script.js'
                 ]
@@ -502,9 +508,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (pageTitle) {
                 pageTitle.textContent = '📊 哔哩哔哩视频数据提取器';
             }
+        } else if (url.startsWith('https://baijiahao.baidu.com/builder/rc/content')) {
+            currentPlatform = 'baijiahao';
+            if (pageTitle) {
+                pageTitle.textContent = '📊 百家号数据提取器';
+            }
         } else {
             // 不在任何支持的页面
-            showMessage(`⚠️ 请打开抖音创作者服务平台、百度贴吧创作页面、小红书创作者服务平台、视频号页面、快手作品管理页面或B站创作页面`, 'warning');
+            showMessage(`⚠️ 请打开抖音创作者服务平台、百度贴吧创作页面、小红书创作者服务平台、视频号页面、快手作品管理页面、B站创作页面或百家号内容管理页面`, 'warning');
             if (startAutoBtn) startAutoBtn.style.display = 'none';
             if (exportCsvBtn) exportCsvBtn.style.display = 'none';
             return;
@@ -526,6 +537,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else if (currentPlatform === 'bilibili') {
             if (startAutoBtn) startAutoBtn.innerHTML = '🚀 开始自动抓取<br><small>(哔哩哔哩视频数据)</small>';
             if (exportCsvBtn) exportCsvBtn.innerHTML = '📁 导出哔哩哔哩视频 CSV';
+        } else if (currentPlatform === 'baijiahao') {
+            if (startAutoBtn) startAutoBtn.innerHTML = '🚀 开始自动抓取<br><small>(百家号数据)</small>';
+            if (exportCsvBtn) exportCsvBtn.innerHTML = '📁 导出百家号 CSV';
         } else {
             if (startAutoBtn) startAutoBtn.innerHTML = '🚀 开始自动抓取<br><small>(百度贴吧数据)</small>';
             if (exportCsvBtn) exportCsvBtn.innerHTML = '📁 导出贴吧数据 CSV';
