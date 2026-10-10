@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "We-Media Data Extractor",
   "version": "1.0.0",
-  "description": "自媒体视频数据提取器 - 支持百度贴吧、抖音、快手、小红书、视频号、哔哩哔哩和百家号",
+  "description": "自媒体视频数据提取器 - 支持百度贴吧、抖音、快手、小红书、视频号、哔哩哔哩、百家号和淘宝逛逛",
   "permissions": [
     "activeTab",
     "storage",
@@ -16,7 +16,9 @@
     "https://channels.weixin.qq.com/*",
     "https://cp.kuaishou.com/*",
     "https://member.bilibili.com/*",
-    "https://baijiahao.baidu.com/*"
+    "https://baijiahao.baidu.com/*",
+    "https://creator.guanghe.taobao.com/*",
+    "https://h5api.m.taobao.com/*"
   ],
   "content_scripts": [
     {
@@ -31,6 +33,16 @@
     },
     {
       "matches": [
+        "https://creator.guanghe.taobao.com/*"
+      ],
+      "js": [
+        "extractors/taobao-guanghe-inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
         "https://tieba.baidu.com/home/creative/work*",
         "https://creator.douyin.com/creator-micro/content/manage*",
         "https://creator.xiaohongshu.com/*",
@@ -38,7 +50,8 @@
         "https://channels.weixin.qq.com/platform/post/list*",
         "https://cp.kuaishou.com/article/manage/video*",
         "https://member.bilibili.com/*",
-        "https://baijiahao.baidu.com/builder/rc/content*"
+        "https://baijiahao.baidu.com/builder/rc/content*",
+        "https://creator.guanghe.taobao.com/*"
       ],
       "js": [
         "extractors/base-extractor.js",
@@ -49,6 +62,7 @@
         "extractors/shipinhao-extractor.js",
         "extractors/bilibili-extractor.js",
         "extractors/baijiahao-extractor.js",
+        "extractors/taobao-guanghe-extractor.js",
         "extractors/extractor-factory.js",
         "content-script.js"
       ],

@@ -66,7 +66,9 @@ class BaseExtractor {
         const cutoffStartOfDay = new Date(cutoff);
         cutoffStartOfDay.setHours(0, 0, 0, 0);
         
-        const dataDate = new Date(timestamp * 1000);
+        // Handle both seconds and milliseconds timestamps
+        const ts = typeof timestamp === 'number' && timestamp < 1e12 ? timestamp * 1000 : timestamp;
+        const dataDate = new Date(ts);
         dataDate.setHours(0, 0, 0, 0);
         
         return dataDate >= cutoffStartOfDay;

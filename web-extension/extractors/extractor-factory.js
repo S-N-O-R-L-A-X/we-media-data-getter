@@ -36,6 +36,7 @@ if (!globalThis.__factoryLoaded) {
         KuaishouExtractor: globalThis.KuaishouExtractor,
         BilibiliExtractor: globalThis.BilibiliExtractor,
         BaijiahaoExtractor: globalThis.BaijiahaoExtractor,
+        TaobaoGuangheExtractor: globalThis.TaobaoGuangheExtractor,
     };
     for (const [name, Extractor] of Object.entries(extractors)) {
         if (typeof Extractor === 'function') {
