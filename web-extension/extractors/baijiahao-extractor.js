@@ -64,7 +64,7 @@ class BaijiahaoExtractor extends BaseExtractor {
             const parsedData = list.map(item => {
                 return {
                     date: this.parseTimestamp(item.publish_time || item.ctime),
-                    url: item.article_url || item.url || '',
+                    url: item.share_url || '',
                     title: item.title || '',
                     readCount: item.read_amount || 0,
                     recCount: item.rec_amount || 0,

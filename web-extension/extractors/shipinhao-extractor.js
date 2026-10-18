@@ -27,6 +27,60 @@ class ShipinhaoExtractor extends BaseExtractor {
         return match ? decodeURIComponent(match[1]) : '';
     }
 
+    async fetchShortLink(objectId = '', exportId = '') {
+        try {
+            const currentUrl = window.location.href;
+            const urlObj = new URL(currentUrl);
+            const aid = urlObj.searchParams.get('_aid') || '';
+            const rid = urlObj.searchParams.get('_rid') || '';
+            const pageUrl = urlObj.searchParams.get('_pageUrl') || currentUrl.replace('/platform/', '/micro/content/');
+
+            const apiUrl = new URL('https://channels.weixin.qq.com/micro/content/cgi-bin/mmfinderassistant-bin/post/get_object_short_link');
+            if (aid) apiUrl.searchParams.set('_aid', aid);
+            if (rid) apiUrl.searchParams.set('_rid', rid);
+            apiUrl.searchParams.set('_pageUrl', pageUrl);
+
+            const objId = objectId || exportId || '';
+
+            const fingerprintId = this.getCookie('finger-print-device-id') || '';
+            const wechatUin = this.getCookie('wxuin') || this.getCookie('wechat_uin') || '';
+            let logFinderId = '';
+            try { logFinderId = localStorage.getItem('_log_finder_id') || ''; } catch (e) {}
+            if (!logFinderId) {
+                try { logFinderId = sessionStorage.getItem('_log_finder_id') || ''; } catch (e) {}
+            }
+
+            const headers = {};
+            if (fingerprintId) headers['finger-print-device-id'] = fingerprintId;
+            if (wechatUin) headers['x-wechat-uin'] = wechatUin;
+            try { if (pageUrl) headers['Referer'] = pageUrl; } catch (e) {}
+
+            const body = {
+                objectId: objId || '',
+                exportId: exportId || objId || ''
+            };
+
+            const requestHeaders = Object.assign({ 'Content-Type': 'application/json' }, headers);
+            try { if (pageUrl) { requestHeaders['Referer'] = pageUrl; requestHeaders['Origin'] = new URL(pageUrl).origin; } } catch (e) {}
+
+            const response = await fetch(apiUrl.toString(), {
+                method: 'POST',
+                headers: requestHeaders,
+                body: JSON.stringify(body),
+                credentials: 'include'
+            });
+            const result = await response.json();
+            if (result.errCode !== 0) {
+                console.warn('[ShipinhaoExtractor] 获取短链接失败:', result.errCode, result.errMsg, result);
+                return '';
+            }
+            return result.data?.shortUrl || result.data?.url || '';
+        } catch (error) {
+            console.warn('[ShipinhaoExtractor] 获取短链接异常:', error.message);
+            return '';
+        }
+    }
+
     async fetchDataFromAPI(pageNumber = 1, rawKeyBuff = '') {
         try {
             const currentUrl = window.location.href;
@@ -82,12 +136,26 @@ class ShipinhaoExtractor extends BaseExtractor {
                 ? items.filter(item => !this.isItemBlocked(item))
                 : items;
 
-            const parsedData = filteredRaw.map(item => {
+            const parsedData = await Promise.all(filteredRaw.map(async (item) => {
                 const shortTitle = item.desc?.shortTitle?.[0]?.shortTitle || '';
                 const description = item.desc?.description || '';
+                const objectId = item.objectId || item.exportId || '';
+                let shortUrl = '';
+
+                if (objectId) {
+                    try {
+                        shortUrl = await this.fetchShortLink(item.objectId, item.exportId);
+                    } catch (e) {
+                        console.warn('[ShipinhaoExtractor] 获取短链接失败:', e);
+                    }
+                }
+
+                const defaultUrl = `${window.location.origin}${window.location.pathname}?objectId=${encodeURIComponent(objectId)}`;
                 return {
                     date: this.timestampToDate(item.createTime),
-                    url: `${window.location.origin}${window.location.pathname}?objectId=${encodeURIComponent(item.objectId || item.exportId || '')}`,
+                    url: shortUrl || defaultUrl,
+                    shortUrl: shortUrl || '',
+                    objectId: objectId,
                     title: shortTitle || description.split('\n')[0] || '',
                     readCount: item.readCount || 0,
                     likeCount: item.likeCount || 0,
@@ -96,7 +164,7 @@ class ShipinhaoExtractor extends BaseExtractor {
                     forwardCount: item.forwardCount || 0,
                     raw: item
                 };
-            });
+            }));
 
             return { items: parsedData, error: null, rawKeyBuff: newRawKeyBuff, continueFlag, totalCount: result.data?.totalCount || 0 };
         } catch (error) {
@@ -177,6 +245,7 @@ class ShipinhaoExtractor extends BaseExtractor {
         return {
             date: 'date',
             url: 'url',
+            shortUrl: 'shortUrl',
             title: 'title',
             views: 'readCount',
             likes: 'likeCount',
