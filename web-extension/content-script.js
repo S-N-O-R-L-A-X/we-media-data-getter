@@ -112,7 +112,8 @@ if (window.__extractorLoaded) {
                     case 'startAutoExtraction':
                         response = await matchedExtractor.startAutoExtraction(
                             message.pages || matchedExtractor.config.maxPages,
-                            message.cutoffDate
+                            message.cutoffDate,
+                            message.videoId
                         );
                         break;
                     case 'stopExtraction':

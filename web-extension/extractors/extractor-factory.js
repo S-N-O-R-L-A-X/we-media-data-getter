@@ -35,6 +35,7 @@ if (!globalThis.__factoryLoaded) {
         ShipinhaoExtractor: globalThis.ShipinhaoExtractor,
         KuaishouExtractor: globalThis.KuaishouExtractor,
         BilibiliExtractor: globalThis.BilibiliExtractor,
+        BilibiliAudienceExtractor: globalThis.BilibiliAudienceExtractor,
         BaijiahaoExtractor: globalThis.BaijiahaoExtractor,
         TaobaoGuangheExtractor: globalThis.TaobaoGuangheExtractor,
     };

@@ -16,6 +16,8 @@
     "https://channels.weixin.qq.com/*",
     "https://cp.kuaishou.com/*",
     "https://member.bilibili.com/*",
+    "https://www.bilibili.com/*",
+    "https://api.bilibili.com/*",
     "https://baijiahao.baidu.com/*",
     "https://creator.guanghe.taobao.com/*",
     "https://h5api.m.taobao.com/*"
@@ -50,6 +52,7 @@
         "https://channels.weixin.qq.com/platform/post/list*",
         "https://cp.kuaishou.com/article/manage/video*",
         "https://member.bilibili.com/*",
+        "https://www.bilibili.com/video/*",
         "https://baijiahao.baidu.com/builder/rc/content*",
         "https://creator.guanghe.taobao.com/*"
       ],
@@ -61,6 +64,7 @@
         "extractors/xiaohongshu-extractor.js",
         "extractors/shipinhao-extractor.js",
         "extractors/bilibili-extractor.js",
+        "extractors/bilibili-audience-extractor.js",
         "extractors/baijiahao-extractor.js",
         "extractors/taobao-guanghe-extractor.js",
         "extractors/extractor-factory.js",

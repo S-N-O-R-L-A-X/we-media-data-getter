@@ -10,6 +10,7 @@ importScripts(
     'extractors/xiaohongshu-extractor.js',
     'extractors/shipinhao-extractor.js',
     'extractors/bilibili-extractor.js',
+    'extractors/bilibili-audience-extractor.js',
     'extractors/baijiahao-extractor.js',
     'extractors/taobao-guanghe-extractor.js',
     'extractors/extractor-factory.js'
@@ -68,9 +69,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             return true;
 
         case 'clearData':
-            chrome.storage.local.remove(['tiebadata_batch', 'douyindata_batch', 'kuaishouData_batch', 'xiaohongshuData_batch', 'shipinhaoData_batch', 'bilibiliData_batch', 'baijiahaoData_batch', 'taobaoGuangheData_batch', 'extractionState'])
+            chrome.storage.local.remove(['tiebadata_batch', 'douyindata_batch', 'kuaishouData_batch', 'xiaohongshuData_batch', 'shipinhaoData_batch', 'bilibiliData_batch', 'bilibiliAudienceData_batch', 'baijiahaoData_batch', 'taobaoGuangheData_batch', 'extractionState'])
                 .then(() => sendResponse({ success: true }))
                 .catch(err => sendResponse({ success: false, error: err.message }));
+            return true;
+
+        case 'bilibiliApiFetch':
+            (async () => {
+                try {
+                    const response = await fetch(message.url, {
+                        method: 'GET',
+                        credentials: 'include',
+                        headers: {
+                            'Accept': 'application/json, text/plain, */*'
+                        }
+                    });
+                    const text = await response.text();
+                    sendResponse({ success: true, data: text });
+                } catch (error) {
+                    sendResponse({ success: false, error: error.message });
+                }
+            })();
             return true;
 
         default:
