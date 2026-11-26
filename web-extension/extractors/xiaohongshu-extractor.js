@@ -28,6 +28,16 @@ class XiaohongshuExtractor extends BaseExtractor {
         return Math.floor(date.getTime() / 1000);
     }
 
+    formatPublishDate(timeStr, timestamp) {
+        if (timestamp) return this.timestampToDateStr(timestamp);
+        if (!timeStr) return '';
+        const match = timeStr.match(/(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})/);
+        if (match) {
+            return `${match[1]}-${String(match[2]).padStart(2, '0')}-${String(match[3]).padStart(2, '0')}`;
+        }
+        return timeStr;
+    }
+
     parseCount(text) {
         if (!text) return 0;
         text = text.replace(/\s+/g, '');
@@ -99,8 +109,9 @@ class XiaohongshuExtractor extends BaseExtractor {
                 const title = titleEl ? titleEl.textContent.trim() : '';
 
                 const timeEl = el.querySelector('.note-card__time') || el.querySelector('[class*="time"]');
-                const publishTime = timeEl ? timeEl.textContent.trim() : '';
-                const createTimestamp = this.parsePublishTimeToTimestamp(publishTime);
+                const rawPublishTime = timeEl ? timeEl.textContent.trim() : '';
+                const createTimestamp = this.parsePublishTimeToTimestamp(rawPublishTime);
+                const publishTime = this.formatPublishDate(rawPublishTime, createTimestamp);
 
                 const statEls = el.querySelectorAll('.note-card__stat');
                 const stats = [];
